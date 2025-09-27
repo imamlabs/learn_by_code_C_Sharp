@@ -1,5 +1,4 @@
-name: C# Build & Smoke Test (W3Schools Pack)
-
+name: C# Build & Smoke Test (Detailed Full Pack)
 on:
   push:
     paths:
@@ -17,7 +16,6 @@ on:
 
 jobs:
   build-and-test:
-    name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -25,28 +23,20 @@ jobs:
         os: [ubuntu-latest, windows-latest]
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-
-      - name: Ensure LF and executable bits for scripts
+      - name: Make scripts executable
         shell: bash
-        run: |
-          git config core.autocrlf false
-          chmod +x scripts/*.sh || true
-
+        run: chmod +x scripts/*.sh || true
       - name: Build all .cs (recursive)
         shell: bash
         run: bash scripts/build_all.sh . build
-
       - name: Smoke test assemblies
         shell: bash
         run: bash scripts/test_smoke.sh build
-
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
